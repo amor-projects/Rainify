@@ -39,13 +39,14 @@ async function fetchWeather (locality) {
   }
 };
 
-getGeoLocation()
-  .then(() => fetchWeather(currentLocation.locality || currentLocation.city || currentLocation.countryName))
-  .catch((error) => {
-    fetchWeather(currentLocation.locality || 'London');
-    console.log("Unable to Fetch Location due to ", error)
-  }
-  );
+async function fetchCurrentLocationWeather() {
+  const location = await getGeoLocation();
+  return fetchWeather(location.locality || location.city || location.countryName);
+}
+
+// A forecast is available immediately. Browser location is intentionally requested
+// only after the visitor chooses "Use my location" in the header.
+fetchWeather(currentLocation.locality || 'London');
 
 
-export {fetchWeather}
+export {fetchWeather, fetchCurrentLocationWeather}

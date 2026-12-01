@@ -2,7 +2,7 @@ import { createButton, createContainer, createElement, createIcon, createSearchS
 import { renderDay} from "./renderDay.js";
 import { renderNext12Days } from "./renderNext12Days.js";
 import { currentLocation, weather, getSearchSuggestions, theme, units, currentTab, getPinnedLocations, togglePinnedLocation} from "./utils.js";
-import {fetchWeather} from "./main.js";
+import {fetchCurrentLocationWeather, fetchWeather} from "./main.js";
 
 const body = document.querySelector('body');
 const header = document.querySelector('#header');
@@ -64,12 +64,44 @@ function renderLocation(currentLocation){
     togglePinnedLocation(locationString);
     renderLocation(currentLocation);
   });
+  const nearbyButton = document.createElement('button');
+  nearbyButton.type = 'button';
+  nearbyButton.className = 'location-action btn';
+  nearbyButton.setAttribute('aria-label', 'Use my current location');
+  nearbyButton.innerHTML = `
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="5.5"></circle>
+      <path d="M12 2.75v3M12 18.25v3M21.25 12h-3M5.75 12h-3"></path>
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+    </svg>
+    <span>Use my location</span>`;
+  nearbyButton.title = 'Show weather for your current location';
+  nearbyButton.addEventListener('click', async () => {
+    const originalContent = nearbyButton.innerHTML;
+    nearbyButton.disabled = true;
+    nearbyButton.classList.add('is-locating');
+    nearbyButton.textContent = 'Finding you…';
+    try {
+      await fetchCurrentLocationWeather();
+    } catch (error) {
+      nearbyButton.disabled = false;
+      nearbyButton.classList.remove('is-locating');
+      nearbyButton.textContent = 'Location unavailable';
+      nearbyButton.title = error.message || 'Try using your location again';
+      setTimeout(() => {
+        if (nearbyButton.isConnected) {
+          nearbyButton.innerHTML = originalContent;
+          nearbyButton.title = 'Show weather for your current location';
+        }
+      }, 3600);
+    }
+  });
   if (!parent) {
-    const locationContainer = createContainer('location-container', 'flex-row', locationElem, pinButton);
+    const locationContainer = createContainer('location-container', 'flex-row', locationElem, pinButton, nearbyButton);
     header.appendChild(locationContainer);
   } else {
     parent.replaceChildren();
-    parent.append(locationElem, pinButton);
+    parent.append(locationElem, pinButton, nearbyButton);
   }
 }
 

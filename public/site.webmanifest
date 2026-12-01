@@ -4,8 +4,8 @@
   "description": "A clear, calm view of current conditions and weather forecasts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#0a84ff",
+  "background_color": "#fffaf5",
+  "theme_color": "#9dca3b",
   "icons": [
     {
       "src": "/assets/brand-mark.png",

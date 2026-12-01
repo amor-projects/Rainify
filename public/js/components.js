@@ -106,90 +106,100 @@ function renderRootSkeleton() {
   if (!body.classList.contains('dark-theme') && theme.mode == 'dark') body.classList.add('dark-theme');
   const mainContainer = document.getElementById('main');
   const headerContainer = document.getElementById('header');
-  const naveTabs = document.getElementById('nav');
-  // Using innerHTML to save time as this is only a skelton
+  const navTabs = document.getElementById('nav');
+
+  // Keep the loading structure deliberately parallel to renderRoot/renderDay. This
+  // prevents the page from jumping between the loading and loaded states.
   headerContainer.innerHTML = `
-    <div id="location-container" class="flex-row" style="gap: 10px;">
-        <div class="skeleton-loading sk-text" style="width: 120px; height: 1.5rem; margin-bottom: 0;"></div>
+    <div id="location-container" class="flex-row skeleton-location" aria-hidden="true">
+        <div class="skeleton-loading sk-text sk-location-name"></div>
+        <div class="skeleton-loading sk-icon"></div>
+        <div class="skeleton-loading sk-location-action"></div>
     </div>
 
     <div id="search" class="search flex-column">
-        <div class="skeleton-loading sk-text">
-        </div>
+        <div id="search-bar" class="skeleton-loading"></div>
+        <div id="search-box"></div>
     </div>
 
-    <div id="toggles" class="flex-row" style="gap: 8px;">
+    <div id="toggles" class="flex-row skeleton-toggle-group" aria-hidden="true">
         <div class="skeleton-loading sk-icon"></div>
         <div class="skeleton-loading sk-icon"></div>
     </div>
-    <div id="units-toggle" class="flex-row" style="gap: 8px;">
+    <div id="units-toggle" class="flex-row skeleton-toggle-group" aria-hidden="true">
         <div class="skeleton-loading sk-icon"></div>
         <div class="skeleton-loading sk-icon"></div>
     </div>
 
   `;
 
-  naveTabs.innerHTML = `
-    <div class="nav-btn skeleton-loading" style="min-height: 2rem; min-width: 80px"></div>
-    <div class="nav-btn skeleton-loading" style="min-height: 2rem; min-width: 90px"></div>
-    <div class="nav-btn skeleton-loading" style="min-height: 2rem; min-width: 100px"></div>
-  `
+  navTabs.innerHTML = `
+    <div class="nav-btn skeleton-loading skeleton-tab" aria-hidden="true"></div>
+    <div class="nav-btn skeleton-loading skeleton-tab" aria-hidden="true"></div>
+    <div class="nav-btn skeleton-loading skeleton-tab skeleton-tab-wide" aria-hidden="true"></div>
+  `;
 
-  const createGridCard = (id) => `
+  const createGridCard = (id, extra = '') => `
     <div id="${id}-container">
-      <div class="card flex-column">
-        <div class="flex-row gray" style="margin-bottom:10px;">
-          <div class="skeleton-loading sk-icon"></div> <div class="skeleton-loading sk-text medium"></div> 
+      <div class="card flex-column skeleton-card">
+        <div class="flex-row gray skeleton-card-title">
+          <div class="skeleton-loading sk-mini-icon"></div>
+          <div class="skeleton-loading sk-text sk-label"></div>
         </div>
-      <div class="skeleton-loading sk-text large full"></div> <div class="skeleton-loading sk-text small"></div> </div>
+        <div class="skeleton-loading sk-text sk-value"></div>
+        ${extra}
+        <div class="skeleton-loading sk-text sk-description"></div>
+      </div>
     </div>
   `;
 
   const createHourCard = () => `
-    <div class="flex-column card" style="min-width: 140px; min-height: calc(80px + 6vw)">
-      <div class="skeleton-loading sk-text medium full"></div>
-      <div class='flex-row'>
-        <div class="skeleton-loading sk-mini-icon" style="margin-left: 4px;"></div>
-        <div class="skeleton-loading sk-text small"></div>
+    <div class="flex-column card skeleton-hour-card">
+      <div class="skeleton-loading sk-text sk-hour-time"></div>
+      <div class='flex-row skeleton-hour-line'>
+        <div class="skeleton-loading sk-mini-icon"></div>
+        <div class="skeleton-loading sk-text sk-hour-value"></div>
       </div>
-     <div class='flex-row'>
-        <div class="skeleton-loading sk-mini-icon" style="margin-left: 4px;"></div>
-        <div class="skeleton-loading sk-text small"></div>
+      <div class='flex-row skeleton-hour-line'>
+        <div class="skeleton-loading sk-mini-icon"></div>
+        <div class="skeleton-loading sk-text sk-hour-value"></div>
       </div>
-     <div class='flex-row'>
-        <div class="skeleton-loading sk-mini-icon" style="margin-left: 4px;"></div>
-        <div class="skeleton-loading sk-text small"></div>
+      <div class='flex-row skeleton-hour-line'>
+        <div class="skeleton-loading sk-mini-icon"></div>
+        <div class="skeleton-loading sk-text sk-hour-value"></div>
       </div>
-      <div class="skeleton-loading sk-text small full"></div>
+      <div class="skeleton-loading sk-text sk-hour-condition"></div>
     </div>
   `;
 
   mainContainer.innerHTML  = `
-    <div id="temp-and-description" class="flex-column card">
+    <div id="temp-and-description" class="flex-column card skeleton-hero">
       <div class="flex-row xl bold">
-        <div class="skeleton-loading sk-text large"></div>
+        <div class="skeleton-loading sk-hero-temp"></div>
         <div class="skeleton-loading sk-circle"></div>
       </div>
       <div id="low-high" class="flex-column">
-         <div class="skeleton-loading sk-text small"></div>
-         <div class="skeleton-loading sk-text small"></div>
+         <div class="skeleton-loading sk-text sk-low-high"></div>
+         <div class="skeleton-loading sk-text sk-low-high"></div>
       </div>
-      <div class="skeleton-loading sk-text medium full" style="margin-top:10px;"></div>
+      <div class="skeleton-loading sk-text sk-hero-description"></div>
     </div>
 
     ${createGridCard('Feels')}
     ${createGridCard('Pressure')}
     ${createGridCard('Humidity')}
     ${createGridCard('Visibility')}
-    ${createGridCard('Uv-index')}
+    ${createGridCard('Uv-index', '<div class="skeleton-loading sk-uv-bar"></div>')}
     ${createGridCard('Precipitation')}
-    ${createGridCard('Wind-status')}
-    ${createGridCard('Sun-rise-and-set')}
+    ${createGridCard('Wind-status', '<div class="skeleton-loading sk-detail-row"></div>')}
+    ${createGridCard('Sun-rise-and-set', '<div class="skeleton-loading sk-detail-row"></div>')}
 
-    <div id="hours-carousel" class="flex-row" style="overflow: hidden; padding: 10px 0;">
+    <div id="hours-carousel" class="flex-row skeleton-hours">
+      <div class="skeleton-loading sk-hours-button"></div>
       <div id="hours-container" class="flex-row" style="width: 100%;">
         ${Array(10).fill(0).map(() => createHourCard()).join('')}
       </div>
+      <div class="skeleton-loading sk-hours-button"></div>
     </div>
   `;
 }

@@ -42,7 +42,7 @@
 #main > *:nth-child(6) { animation-delay: 250ms; }
 
 .card:hover {
-  box-shadow: 0 16px 30px rgba(47, 87, 147, 0.12);
+  box-shadow: 0 16px 30px rgba(116, 145, 54, 0.16);
   transform: translateY(-4px);
 }
 
@@ -98,20 +98,21 @@ body, #root, #main { transition: background 0.6s ease, color 0.4s ease, opacity 
   100% { background-position: 1000px 0; }
 }
 
+@keyframes weather-wiggle {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-0.2rem); }
+}
+
 .skeleton-loading {
   animation: shimmer 2s infinite linear;
-  background: linear-gradient(to right, rgba(120, 145, 180, 0.12) 4%, rgba(160, 180, 210, 0.3) 25%, rgba(120, 145, 180, 0.12) 36%);
+  background: linear-gradient(to right, rgba(166, 195, 94, 0.1) 4%, rgba(218, 239, 167, 0.38) 25%, rgba(166, 195, 94, 0.1) 36%);
   background-size: 1000px 100%;
 }
 
 .sk-text { height: 1rem; margin-bottom: 0.5rem; border-radius: 4px; }
-.sk-text.large { height: 2.5rem; width: 60%; }
-.sk-text.medium { height: 1.5rem; width: 40%; }
-.sk-text.small { height: 0.8rem; width: 60%; }
-.sk-text.full { width: 100%; }
 .sk-circle { width: 48px; height: 48px; border-radius: 50%; }
-.sk-icon { width: 30px; height: 30px; border-radius: 50%; }
-.sk-mini-icon { width: 24px; height: 24px; border-radius: 50%; }
+.sk-icon { width: 2.65rem; height: 2.65rem; border-radius: 50%; }
+.sk-mini-icon { width: 1.35rem; height: 1.35rem; border-radius: 50%; flex: 0 0 auto; }
 #search .skeleton-loading {
   width: 100%;
   min-width: 0;
@@ -120,6 +121,30 @@ body, #root, #main { transition: background 0.6s ease, color 0.4s ease, opacity 
   border-radius: 5rem;
 }
 #header .sk-text { margin-bottom: 0; }
+.skeleton-location { gap: 0.5rem; }
+.sk-location-name { width: clamp(5.5rem, 9vw, 8.5rem); height: 1.55rem; }
+.sk-location-action { width: 8.6rem; height: 2.65rem; border-radius: 999px; }
+.skeleton-toggle-group { gap: 0.35rem; }
+.skeleton-tab { width: 4.85rem; min-height: 2.45rem; border-radius: 0.7rem; }
+.skeleton-tab-wide { width: 7.4rem; }
+.skeleton-card { gap: 1rem; }
+.skeleton-card-title { margin-bottom: 0; }
+.sk-label { width: 42%; height: 0.78rem; }
+.sk-value { width: 62%; height: 2rem; }
+.sk-description { width: 100%; height: 0.78rem; margin-bottom: 0; }
+.sk-uv-bar { width: 100%; height: 0.4rem; border-radius: 999px; }
+.sk-detail-row { width: 100%; height: 1rem; border-radius: 0.35rem; }
+.skeleton-hero { gap: 0; }
+.sk-hero-temp { width: 42%; height: clamp(3rem, 5vw, 4.6rem); border-radius: 0.7rem; }
+.sk-low-high { width: 8rem; height: 0.95rem; margin-bottom: 0.3rem; }
+.sk-hero-description { width: min(100%, 19rem); height: 1.25rem; margin: 2rem 0 0; }
+.skeleton-hours { padding: 0; }
+.sk-hours-button { flex: 0 0 2.85rem; width: 2.85rem; height: 2.85rem; border-radius: 50%; }
+.skeleton-hour-card { min-width: 135px; min-height: 175px; gap: 0.7rem; font-size: 0.78rem; }
+.skeleton-hour-line { gap: 0.45rem; justify-content: flex-start; }
+.sk-hour-time { width: 100%; height: 1.3rem; }
+.sk-hour-value { width: 3.25rem; height: 0.8rem; margin: 0; }
+.sk-hour-condition { width: 100%; height: 0.8rem; margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

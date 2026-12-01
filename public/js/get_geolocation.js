@@ -1,47 +1,30 @@
 import {currentLocation} from './utils.js';
 
-const DEFAULT_LOCATION = {
-  locality: 'London',
-  city: 'London',
-  countryName: 'England'
-};
-
-function applyFallbackLocation() {
-  currentLocation.locality = DEFAULT_LOCATION.locality;
-  currentLocation.city = DEFAULT_LOCATION.city;
-  currentLocation.countryName = DEFAULT_LOCATION.countryName;
-  return currentLocation;
-}
-
 const successLocation = async (position) => {
   const coords = position.coords;
-  try {
-    if (coords && Number.isFinite(coords.longitude) && Number.isFinite(coords.latitude)) {
-      const LOCALITY_URL = `/api/get_locality?longitude=${coords.longitude}&latitude=${coords.latitude}`;
-      const response = await fetch(LOCALITY_URL);
-      if (!response.ok) {
-        throw new Error (`Unable to get Location from ${coords}`);
-      } else {
-        const data = await response.json();
-        currentLocation.locality = data.locality || data.city || data.countryName || DEFAULT_LOCATION.locality;
-        currentLocation.city = data.city || data.locality || DEFAULT_LOCATION.city;
-        currentLocation.countryName = data.countryName || DEFAULT_LOCATION.countryName;
-      }
-    } else {
-      throw new Error("Invalid Coordinates Object!");
-    }
-  } catch (error) {
-    console.error (error);
-    console.error (`Unable to Get Location due to ${error.message} falling back to default location`);
-    return applyFallbackLocation();
+  if (!coords || !Number.isFinite(coords.longitude) || !Number.isFinite(coords.latitude)) {
+    throw new Error('Your device did not provide a usable location.');
   }
+
+  const localityUrl = `/api/get_locality?longitude=${coords.longitude}&latitude=${coords.latitude}`;
+  const response = await fetch(localityUrl);
+  if (!response.ok) throw new Error('We could not turn your location into a forecast location.');
+
+  const data = await response.json();
+  const locality = data.locality || data.city || data.countryName;
+  if (!locality) throw new Error('We could not find a nearby city for your location.');
+
+  currentLocation.locality = locality;
+  currentLocation.city = data.city || locality;
+  currentLocation.countryName = data.countryName || '';
   return currentLocation;
 }
 
 const failureLocation = (error) => {
-  console.error(`Failed to get Location due to ${error.message}`)
-  console.log("Falling back to default Location");
-  return applyFallbackLocation();
+  if (error?.code === 1) return new Error('Location access was not allowed. You can still search for a city.');
+  if (error?.code === 2) return new Error('Your location is unavailable right now. Please try again.');
+  if (error?.code === 3) return new Error('Finding your location took too long. Please try again.');
+  return new Error('We could not get your location. Please try again.');
 }
 
 const options = {
@@ -52,17 +35,15 @@ const options = {
 
 async function getGeoLocation () {
   if ("geolocation" in navigator) {
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(async (position) => {
-        resolve(await successLocation(position));
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition((position) => {
+        successLocation(position).then(resolve).catch(reject);
       }, (error) => {
-        resolve(failureLocation(error));
+        reject(failureLocation(error));
       }, options);
     });
-  } else {
-    console.warn('Geolocation is not supported. Falling back to default location.');
-    return applyFallbackLocation();
   }
+  throw new Error('This browser does not support location services. You can search for a city instead.');
 }
 
 export default getGeoLocation;
