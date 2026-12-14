@@ -31,7 +31,7 @@
 #hours-container > * { scroll-snap-align: start; flex-shrink: 0; }
 
 .card {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
   animation: rise-in 0.5s both;
 }
 
@@ -42,7 +42,7 @@
 #main > *:nth-child(6) { animation-delay: 250ms; }
 
 .card:hover {
-  box-shadow: 0 16px 30px rgba(116, 145, 54, 0.16);
+  box-shadow: var(--shadow-card-hover);
   transform: translateY(-4px);
 }
 
@@ -85,7 +85,7 @@
 
 
 body, #root, #main { transition: background 0.6s ease, color 0.4s ease, opacity 0.4s ease; }
-#main { padding: 0.25rem 0; overflow: hidden; }
+#main { padding: 0.25rem 1.25rem; overflow: hidden; }
 #main.fade-out, #root.fade-out-slow { opacity: 0; }
 
 @keyframes rise-in {
@@ -105,7 +105,7 @@ body, #root, #main { transition: background 0.6s ease, color 0.4s ease, opacity 
 
 .skeleton-loading {
   animation: shimmer 2s infinite linear;
-  background: linear-gradient(to right, rgba(166, 195, 94, 0.1) 4%, rgba(218, 239, 167, 0.38) 25%, rgba(166, 195, 94, 0.1) 36%);
+  background: linear-gradient(to right, var(--skeleton-base) 4%, var(--skeleton-highlight) 25%, var(--skeleton-base) 36%);
   background-size: 1000px 100%;
 }
 
@@ -148,4 +148,8 @@ body, #root, #main { transition: background 0.6s ease, color 0.4s ease, opacity 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media screen and (max-width: 600px) {
+  #main { padding-inline: 0.55rem; }
 }

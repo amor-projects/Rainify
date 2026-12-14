@@ -301,6 +301,19 @@ function renderSunRiseAndSet(sunrise, sunset, sunriseEpoch, sunsetEpoch, timeEpo
   }
 }
 
+function setTemperatureAccent(temp) {
+  const temperatureCelsius = Number(toCelsius(temp));
+  if (!Number.isFinite(temperatureCelsius)) {
+    delete document.body.dataset.tempTone;
+    return;
+  }
+  document.body.dataset.tempTone = temperatureCelsius <= 10
+    ? 'cool'
+    : temperatureCelsius >= 25
+      ? 'warm'
+      : 'mild';
+}
+
 function renderNextHours(hours){
   const cardSize = 320;
   const parent = document.getElementById('hours-carousel');
@@ -347,6 +360,7 @@ function renderDay (type, current, today = null, tomorrow)  {
   main.replaceChildren();
   main.classList.remove('days-view');
   const temp = current.temp;
+  setTemperatureAccent(temp);
   const condition = createHelpfulSummary(
     today.description || today.conditions,
     today.precipprob || 0,
